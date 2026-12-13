@@ -8,6 +8,13 @@
       "when": 1797149551835,
       "tag": "0000_smart_rental_finder_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797152747197,
+      "tag": "0001_restrict_roommates_direct_read",
+      "breakpoints": true
     }
   ]
 }

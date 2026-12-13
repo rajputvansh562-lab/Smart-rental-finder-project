@@ -206,7 +206,11 @@ export const updateVisitStatus = createServerFn({ method: "POST" })
     return { ok: true, visit: toVisit(updated) };
   });
 
-/** Roommate profiles are public; connection requests are limited to the people involved. */
+/**
+ * The roommate board is public, but the table is not readable directly: the board is loaded
+ * here with the admin client and mapped to card fields only (no account ids).
+ * Connection requests are limited to the people involved.
+ */
 export const listRoommates = createServerFn({ method: "GET" }).handler(
   async (): Promise<{
     roommates: RoommateProfile[];
@@ -214,7 +218,7 @@ export const listRoommates = createServerFn({ method: "GET" }).handler(
     connections: RoommateConnectionRequest[];
   }> => {
     const { viewer, db } = await getOptionalViewer();
-    const { data: rows } = await db
+    const { data: rows } = await adminDb()
       .from("roommates")
       .select("*")
       .order("created_at", { ascending: false });

@@ -50,6 +50,7 @@ Common findings:
 
 - All database writes go through server functions in `src/lib/*.functions.ts` that verify the caller and then use the admin client; client roles only have SELECT. Why: field-level rules (pending verification, moderation) cannot be bypassed from the browser.
 - Server functions open to signed-out visitors identify an optional caller with `getOptionalViewer()` in `src/lib/rental-db.server.ts`; reads then run under row-level rules. Why: one function serves visitors, owners and admins.
+- `roommates` has no public read rule: the board is loaded by `listRoommates` with the admin client and mapped to card fields. Why: member account ids must not be readable through the Data API.
 - Roles live in `user_roles` (`admin`, `owner`, `student`); the admin email is the `admin_email` row of `app_settings`, and `ADMIN_PASSCODE` (optional secret) unlocks admin for a signed-in member. Why: no role on profiles, no shared admin account.
 - Shared client state stays in `AppProvider` (`src/context/`), split into `use-session`, `use-rental-data` and `use-ui-state`; pages read it with `useApp()` and call `navigate(page, id?)`, which maps to TanStack routes. Why: pages were ported from a single-page state router.
 - Browser-stored choices are read in an effect after mount, never in a `useState` initializer. Why: server and browser markup must match.
