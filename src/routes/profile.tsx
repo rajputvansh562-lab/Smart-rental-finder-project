@@ -12,6 +12,7 @@ import {
   Users,
 } from 'lucide-react';
 import { PropertyCard } from '@/components/rental/PropertyCard';
+import { AuthLoading } from '@/components/rental/AuthLoading';
 import { useApp } from '@/context/AppContext';
 import { DESTINATION_HUBS, SUPPORTED_CITIES } from '@/data/rentalData';
 import { calculateDistanceKm, findMatchingDestination, formatINR } from '@/utils/distance';
@@ -34,6 +35,7 @@ function ProfilePage() {
     visitRequests,
     roommateConnections,
     showToast,
+    authReady,
   } = useApp();
 
   const [name, setName] = useState(user?.name || '');
@@ -52,6 +54,7 @@ function ProfilePage() {
     }
   }, [user]);
 
+  if (!authReady) return <AuthLoading />;
   if (!user) {
     return (
       <div className="max-w-3xl mx-auto px-4 py-14 text-center">

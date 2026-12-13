@@ -90,7 +90,7 @@ function readFileAsDataUrl(file: File): Promise<string> {
 export function useRentalData(
   initial: Catalogue,
   showToast: ShowToast,
-  getUser: () => UserProfile | null,
+  getUser: () => Promise<UserProfile | null>,
   navigate: (route: PageRoute) => void,
 ): RentalDataApi {
   const [properties, setProperties] = useState<Property[]>(initial.properties);
@@ -121,8 +121,8 @@ export function useRentalData(
   const sendRequestServer = useServerFn(sendRoommateRequestFn);
   const respondRequestServer = useServerFn(respondRoommateRequestFn);
 
-  const requireUser = (message: string): UserProfile | null => {
-    const user = getUser();
+  const requireUser = async (message: string): Promise<UserProfile | null> => {
+    const user = await getUser();
     if (!user) {
       showToast(message, "info");
       navigate("auth");
@@ -317,7 +317,7 @@ export function useRentalData(
   };
 
   const addPropertyReview: RentalDataApi["addPropertyReview"] = async (propertyId, review) => {
-    if (!requireUser("Please sign in to submit a verified student review.")) return;
+    if (!(await requireUser("Please sign in to submit a verified student review."))) return;
     try {
       const result = await addReviewServer({
         data: {
@@ -365,7 +365,7 @@ export function useRentalData(
   };
 
   const toggleFavorite: RentalDataApi["toggleFavorite"] = async (propertyId) => {
-    if (!requireUser("Please sign in to save favorite properties to your account.")) return;
+    if (!(await requireUser("Please sign in to save favorite properties to your account."))) return;
     try {
       const result = await toggleFavoriteServer({ data: { propertyId } });
       if (!result.ok) {
@@ -458,7 +458,7 @@ export function useRentalData(
   };
 
   const saveMyRoommateProfile: RentalDataApi["saveMyRoommateProfile"] = async (profile) => {
-    if (!requireUser("Please sign in to publish your roommate profile.")) return;
+    if (!(await requireUser("Please sign in to publish your roommate profile."))) return;
     try {
       const { avatarBg, ...rest } = profile;
       const result = await saveRoommateServer({
@@ -486,7 +486,7 @@ export function useRentalData(
     targetName,
     message,
   ) => {
-    if (!requireUser("Please sign in to send roommate connection requests.")) return;
+    if (!(await requireUser("Please sign in to send roommate connection requests."))) return;
     try {
       const result = await sendRequestServer({ data: { targetProfileId, message } });
       if (!result.ok) {
@@ -507,7 +507,7 @@ export function useRentalData(
     requestId,
     decision,
   ) => {
-    if (!requireUser("Please sign in to respond to roommate requests.")) return;
+    if (!(await requireUser("Please sign in to respond to roommate requests."))) return;
     try {
       const result = await respondRequestServer({ data: { requestId, decision } });
       if (!result.ok) {

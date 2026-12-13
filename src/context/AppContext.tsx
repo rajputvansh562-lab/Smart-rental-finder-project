@@ -1,5 +1,13 @@
 import { useNavigate, useRouterState } from "@tanstack/react-router";
-import { createContext, useCallback, useContext, useRef, useState, type ReactNode } from "react";
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 
 import type { AppContextValue } from "@/context/app-context-types";
 import { useRentalData, type Catalogue } from "@/context/use-rental-data";
@@ -115,17 +123,17 @@ export function AppProvider({ initial, children }: { initial: Catalogue; childre
   );
 
   // The data hook asks "who is signed in?" at call time; the session hook answers.
-  const userRef = useRef<UserProfile | null>(null);
-  const data = useRentalData(initial, showToast, () => userRef.current, navigate);
+  const waitForUserRef = useRef<() => Promise<UserProfile | null>>(() => Promise.resolve(null));
+  const data = useRentalData(initial, showToast, () => waitForUserRef.current(), navigate);
   const { reloadFor, ...rental } = data;
   const onUserChange = useCallback(
-    async (next: UserProfile | null) => {
-      userRef.current = next;
-      await reloadFor(next);
-    },
+    (next: UserProfile | null) => reloadFor(next),
     [reloadFor],
   );
-  const session = useSession(showToast, onUserChange);
+  const { waitForUser, ...session } = useSession(showToast, onUserChange);
+  useEffect(() => {
+    waitForUserRef.current = waitForUser;
+  }, [waitForUser]);
 
   const value: AppContextValue = {
     route,

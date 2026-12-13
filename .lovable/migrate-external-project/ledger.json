@@ -1,15 +1,93 @@
 [
-  {"capability":"code","source":"React SPA with state router (13 pages) + Express API","outcome":"migrate to TanStack Start routes + server functions","status":"in_progress","next_action":"port pages, context and API"},
-  {"capability":"schema","source":"Supabase/Postgres: profiles, properties, reviews, favorites, visit_requests, roommates, roommate_requests, property_reports, app_settings (property_images unused in Supabase mode)","outcome":"migrate to Lovable Cloud","status":"in_progress","next_action":"create tables, grants, RLS"},
-  {"capability":"records","source":"Source database (no export in archive); built-in sample catalogue in src/data/mockProperties.ts","outcome":"migrate","status":"pending","next_action":"sample catalogue seeded; ask user for CSV/JSON export of application tables"},
-  {"capability":"auth identities","source":"Firebase Google sign-in + custom email/password hashes + HMAC session cookie","outcome":"migrate to Lovable Cloud accounts (email/password + Google)","status":"pending","next_action":"ask user for users export (ids, emails); existing users verify email and set a new password"},
-  {"capability":"authorization","source":"role column on profiles (student/owner/admin); ADMIN_EMAIL auto-admin; ADMIN_PASSCODE admin login; demo quick-login accounts","outcome":"roles in user_roles with has_role; admin by configured admin email or passcode; demo quick-login removed","status":"in_progress","next_action":"implement and verify"},
-  {"capability":"uploaded file bytes","source":"Supabase Storage bucket property-images (public)","outcome":"migrate bucket; existing uploaded files not in archive","status":"pending","next_action":"ask user for any uploaded listing photos"},
-  {"capability":"external providers: AI","source":"Google Gemini via @google/genai (AI Studio injected key)","outcome":"Lovable AI Gateway with rule-based fallback kept","status":"in_progress","next_action":"implement recommend + chat"},
-  {"capability":"external providers: maps","source":"Google Maps JS via @vis.gl/react-google-maps, VITE_GOOGLE_MAPS_API_KEY, built-in fallback map","outcome":"preserve; fallback map shows until a key is supplied","status":"pending","next_action":"user supplies Google Maps browser key"},
-  {"capability":"public endpoints","source":"/api/* Express routes called only by the app itself; /api/health/supabase","outcome":"replace with server functions; no external callers detected","status":"in_progress","next_action":"port"},
-  {"capability":"callbacks, webhooks, schedules","source":"none detected (Firebase popup auth only)","outcome":"none","status":"verified","next_action":""},
-  {"capability":"secrets","source":"GEMINI_API_KEY, SESSION_SECRET, SUPABASE_*, SQL_*, ADMIN_EMAIL, ADMIN_PASSCODE, VITE_GOOGLE_MAPS_API_KEY","outcome":"only ADMIN_PASSCODE (optional) and Google Maps key carry over","status":"pending","next_action":"request when verifying those features"},
-  {"capability":"cutover","source":"AI Studio / Cloud Run app","outcome":"publish from Lovable","status":"pending","next_action":"user publishes when ready"},
-  {"capability":"verification","source":"-","outcome":"build, lint, browser checks, CRUD flow","status":"pending","next_action":"run after port"}
+ {
+  "capability": "code",
+  "source": "React SPA with state router (13 pages) + Express API",
+  "outcome": "migrate to TanStack Start routes + server functions",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "schema",
+  "source": "Supabase/Postgres: profiles, properties, reviews, favorites, visit_requests, roommates, roommate_requests, property_reports, app_settings (property_images unused in Supabase mode)",
+  "outcome": "migrate to Lovable Cloud",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "records",
+  "source": "Source database (no export in archive); built-in sample catalogue in src/data/mockProperties.ts",
+  "outcome": "migrate",
+  "status": "pending",
+  "next_action": "sample catalogue seeded (16 listings, reviews, 7 roommate profiles); ask user for CSV/JSON export of application tables from the source Supabase project"
+ },
+ {
+  "capability": "auth identities",
+  "source": "Firebase Google sign-in + custom email/password hashes + HMAC session cookie",
+  "outcome": "migrate to Lovable Cloud accounts (email/password + Google)",
+  "status": "pending",
+  "next_action": "email/password + Google enabled; signup trigger verified with a test member; ask user for users export (ids, emails); imported users set a password through 'Forgot password' after verifying email; real email sign-up, Google sign-in and password reset not exercised"
+ },
+ {
+  "capability": "authorization",
+  "source": "role column on profiles (student/owner/admin); ADMIN_EMAIL auto-admin; ADMIN_PASSCODE admin login; demo quick-login accounts",
+  "outcome": "roles in user_roles with has_role; admin by configured admin email or passcode; demo quick-login removed",
+  "status": "verified",
+  "next_action": "student/owner/admin flows checked in browser with a test member; demo quick-login removed; optional ADMIN_PASSCODE secret not set"
+ },
+ {
+  "capability": "uploaded file bytes",
+  "source": "Supabase Storage bucket property-images (public)",
+  "outcome": "migrate bucket; existing uploaded files not in archive",
+  "status": "pending",
+  "next_action": "bucket created (private, served through /api/property-images); upload verified; ask user for existing uploaded listing photos"
+ },
+ {
+  "capability": "external providers: AI",
+  "source": "Google Gemini via @google/genai (AI Studio injected key)",
+  "outcome": "Lovable AI Gateway with rule-based fallback kept",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "external providers: maps",
+  "source": "Google Maps JS via @vis.gl/react-google-maps, VITE_GOOGLE_MAPS_API_KEY, built-in fallback map",
+  "outcome": "preserve; fallback map shows until a key is supplied",
+  "status": "pending",
+  "next_action": "user supplies Google Maps browser key; fallback map active"
+ },
+ {
+  "capability": "public endpoints",
+  "source": "/api/* Express routes called only by the app itself; /api/health/supabase",
+  "outcome": "replace with server functions; no external callers detected",
+  "status": "verified",
+  "next_action": "none"
+ },
+ {
+  "capability": "callbacks, webhooks, schedules",
+  "source": "none detected (Firebase popup auth only)",
+  "outcome": "none",
+  "status": "verified",
+  "next_action": ""
+ },
+ {
+  "capability": "secrets",
+  "source": "GEMINI_API_KEY, SESSION_SECRET, SUPABASE_*, SQL_*, ADMIN_EMAIL, ADMIN_PASSCODE, VITE_GOOGLE_MAPS_API_KEY",
+  "outcome": "only ADMIN_PASSCODE (optional) and Google Maps key carry over",
+  "status": "pending",
+  "next_action": "ADMIN_PASSCODE optional; Google Maps key needed for live map"
+ },
+ {
+  "capability": "cutover",
+  "source": "AI Studio / Cloud Run app",
+  "outcome": "publish from Lovable",
+  "status": "pending",
+  "next_action": "user publishes when ready"
+ },
+ {
+  "capability": "verification",
+  "source": "-",
+  "outcome": "build, lint, browser checks, CRUD flow",
+  "status": "verified",
+  "next_action": "typecheck, lint, unit tests, browser checks of public, member, owner and admin flows passed"
+ }
 ]

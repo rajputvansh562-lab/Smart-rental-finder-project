@@ -45,3 +45,15 @@ Common findings:
   handler.
 - Component defined inside a component: move it to module level.
 - File over 600 lines: move a component, hook or helper into its own file.
+
+## App structure (migrated from an AI Studio / Express project)
+
+- All database writes go through server functions in `src/lib/*.functions.ts` that verify the caller and then use the admin client; client roles only have SELECT. Why: field-level rules (pending verification, moderation) cannot be bypassed from the browser.
+- Server functions open to signed-out visitors identify an optional caller with `getOptionalViewer()` in `src/lib/rental-db.server.ts`; reads then run under row-level rules. Why: one function serves visitors, owners and admins.
+- Roles live in `user_roles` (`admin`, `owner`, `student`); the admin email is the `admin_email` row of `app_settings`, and `ADMIN_PASSCODE` (optional secret) unlocks admin for a signed-in member. Why: no role on profiles, no shared admin account.
+- Shared client state stays in `AppProvider` (`src/context/`), split into `use-session`, `use-rental-data` and `use-ui-state`; pages read it with `useApp()` and call `navigate(page, id?)`, which maps to TanStack routes. Why: pages were ported from a single-page state router.
+- Browser-stored choices are read in an effect after mount, never in a `useState` initializer. Why: server and browser markup must match.
+- Ported pages keep the source's formatting and Tailwind classes; do not run Prettier over `src/routes/*.tsx` or `src/components/{rental,owner,property,roommates,recommendations}`. Why: reformatting pushes files over the 600-line lint limit.
+- Listing photos are stored in the private `property-images` bucket and served by `src/routes/api/property-images/$.ts`. Why: public buckets are blocked in this workspace.
+- AI calls use `google/gemini-4-hydrogen` through `src/lib/ai-gateway.server.ts`, with the rule-based scoring as fallback. Why: same model the source used, no extra key.
+- The Google Maps browser key is read in `src/lib/maps-config.ts`; while empty the built-in fallback map shows.

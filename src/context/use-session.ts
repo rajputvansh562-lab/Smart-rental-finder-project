@@ -28,7 +28,10 @@ type SessionApi = Pick<
   | "becomeOwner"
   | "updateUserProfile"
   | "logout"
->;
+> & {
+  /** The signed-in member, once the first session check has finished. */
+  waitForUser: () => Promise<UserProfile | null>;
+};
 
 /**
  * Owns the signed-in member. `onUserChange` runs whenever the member changes so the
@@ -49,6 +52,12 @@ export function useSession(
   const saveProfile = useServerFn(updateProfile);
 
   const loadedUserId = useRef<string | null>(null);
+  const currentUser = useRef<UserProfile | null>(null);
+  const startup = useRef<Promise<void> | null>(null);
+  const applyUser = useCallback((next: UserProfile | null) => {
+    currentUser.current = next;
+    setUser(next);
+  }, []);
   const pending = useRef<Promise<UserProfile | null> | null>(null);
   const onUserChangeRef = useRef(onUserChange);
   useEffect(() => {
@@ -71,7 +80,7 @@ export function useSession(
           }
         }
         loadedUserId.current = profile?.id ?? null;
-        setUser(profile);
+        applyUser(profile);
         await onUserChangeRef.current(profile);
         return profile;
       } catch {
@@ -83,7 +92,7 @@ export function useSession(
     };
     pending.current = run();
     return pending.current;
-  }, [fetchProfile, chooseAccountType]);
+  }, [fetchProfile, chooseAccountType, applyUser]);
 
   useEffect(() => {
     let active = true;
@@ -97,13 +106,13 @@ export function useSession(
       if (data.session) await hydrate();
       else setAuthReady(true);
     };
-    void start();
+    startup.current = start();
 
     const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === "SIGNED_OUT") {
         if (loadedUserId.current === null) return;
         loadedUserId.current = null;
-        setUser(null);
+        applyUser(null);
         void onUserChangeRef.current(null);
         return;
       }
@@ -117,7 +126,13 @@ export function useSession(
       active = false;
       listener.subscription.unsubscribe();
     };
-  }, [hydrate, fetchAdminConfigured]);
+  }, [hydrate, fetchAdminConfigured, applyUser]);
+
+  const waitForUser = useCallback(async () => {
+    await startup.current;
+    if (pending.current) await pending.current;
+    return currentUser.current;
+  }, []);
 
   const loginWithEmail: SessionApi["loginWithEmail"] = async (email, password) => {
     const { error } = await supabase.auth.signInWithPassword({ email, password });
@@ -216,7 +231,7 @@ export function useSession(
         showToast(result.error, "error");
         return false;
       }
-      setUser(result.user);
+      applyUser(result.user);
       await onUserChangeRef.current(result.user);
       showToast("Your account can now publish property listings.", "success");
       return true;
@@ -237,7 +252,7 @@ export function useSession(
         showToast(result.error, "error");
         return false;
       }
-      setUser(result.user);
+      applyUser(result.user);
       await onUserChangeRef.current(result.user);
       showToast(`Admin console unlocked for ${result.user.name}.`, "success");
       return true;
@@ -264,7 +279,7 @@ export function useSession(
         showToast(result.error, "error");
         return;
       }
-      setUser(result.user);
+      applyUser(result.user);
       showToast("Profile preferences saved.", "success");
     } catch {
       showToast("Network error updating profile.", "error");
@@ -274,7 +289,7 @@ export function useSession(
   const logout: SessionApi["logout"] = async () => {
     loadedUserId.current = null;
     await supabase.auth.signOut();
-    setUser(null);
+    applyUser(null);
     await onUserChangeRef.current(null);
     showToast("You have been signed out.", "info");
   };
@@ -291,5 +306,6 @@ export function useSession(
     becomeOwner,
     updateUserProfile,
     logout,
+    waitForUser,
   };
 }

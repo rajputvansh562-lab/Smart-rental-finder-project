@@ -1,6 +1,7 @@
 import { createFileRoute } from '@tanstack/react-router';
 import React, { useEffect, useState } from 'react';
 import { AlertTriangle, Plus, X } from 'lucide-react';
+import { AuthLoading } from '@/components/rental/AuthLoading';
 import { useApp } from '@/context/AppContext';
 import {
   CITY_COORDS,
@@ -34,6 +35,7 @@ function OwnerDashboardPage() {
     visitRequests,
     navigate,
     showToast,
+    authReady,
   } = useApp();
 
   const [duplicateAlert, setDuplicateAlert] = useState<string | null>(null);
@@ -70,6 +72,7 @@ function OwnerDashboardPage() {
     }
   }, [user, editingId]);
 
+  if (!authReady) return <AuthLoading />;
   if (!user || user.role === 'student') return <OwnerSignInPrompt />;
 
   const ownerListings = properties.filter(

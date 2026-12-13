@@ -10,6 +10,7 @@ import {
   Users,
   XCircle,
 } from 'lucide-react';
+import { AuthLoading } from '@/components/rental/AuthLoading';
 import { useApp } from '@/context/AppContext';
 import { GoogleLogo } from '@/components/rental/GoogleLogo';
 import { formatINR } from '@/utils/distance';
@@ -30,6 +31,7 @@ function AdminDashboardPage() {
     moderateReview,
     navigate,
     showToast,
+    authReady,
   } = useApp();
 
   const [tab, setTab] = useState<'verifications' | 'reports' | 'reviews' | 'visits'>('verifications');
@@ -66,6 +68,7 @@ function AdminDashboardPage() {
     }
   };
 
+  if (!authReady) return <AuthLoading />;
   if (!user || user.role !== 'admin') {
     return (
       <div className="max-w-xl mx-auto px-4 py-14">
