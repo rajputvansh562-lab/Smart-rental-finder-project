@@ -33,38 +33,15 @@ export const getAdminConfigured = createServerFn({ method: "GET" }).handler(() =
 }));
 
 /**
- * The signed-in member's profile and role. The account whose confirmed email is the
- * configured admin email becomes an admin here.
+ * The signed-in member's profile and role. Admin access comes only from the member's
+ * `admin` row in `user_roles`: sign-up does not verify emails, so an email match proves nothing.
  */
 export const getSessionProfile = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }): Promise<{ user: UserProfile | null; adminConfigured: boolean }> => {
-    const admin = adminDb();
-    const adminConfigured = adminPasscode().length > 0;
-
-    const { data: account } = await admin.auth.admin.getUserById(context.userId);
-    const authUser = account.user;
-    if (!authUser) return { user: null, adminConfigured };
-
-    const email = (authUser.email ?? "").trim().toLowerCase();
-    if (email && authUser.email_confirmed_at) {
-      const { data: setting } = await admin
-        .from("app_settings")
-        .select("value")
-        .eq("key", "admin_email")
-        .maybeSingle();
-      if (setting && setting.value.trim().toLowerCase() === email) {
-        await admin
-          .from("user_roles")
-          .upsert(
-            { user_id: context.userId, role: "admin" },
-            { onConflict: "user_id,role", ignoreDuplicates: true },
-          );
-      }
-    }
-
-    return { user: await loadUserProfile(context.userId), adminConfigured };
-  });
+  .handler(async ({ context }): Promise<{ user: UserProfile | null; adminConfigured: boolean }> => ({
+    user: await loadUserProfile(context.userId),
+    adminConfigured: adminPasscode().length > 0,
+  }));
 
 const profilePatch = z.object({
   name: z.string().optional(),
