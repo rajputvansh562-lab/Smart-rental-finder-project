@@ -128,9 +128,9 @@ export function parseSearchTranscript(
   const numMatch = lower.match(/(\d{4,5})/);
   let maxBudget: number | null = null;
   if (kMatch) {
-    maxBudget = Math.min(25000, Math.max(4000, Number(kMatch[1]) * 1000));
+    maxBudget = Math.min(25000, Math.max(2000, Number(kMatch[1]) * 1000));
   } else if (numMatch) {
-    maxBudget = Math.min(25000, Math.max(4000, Number(numMatch[1])));
+    maxBudget = Math.min(25000, Math.max(2000, Number(numMatch[1])));
   }
 
   const propertyTypes: PropertyType[] = [];

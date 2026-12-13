@@ -97,7 +97,7 @@ export function ExploreFilters({ idPrefix }: { idPrefix: string }) {
         </div>
         <input
           type="range"
-          min={4000}
+          min={2000}
           max={20000}
           step={500}
           value={filters.maxBudget}
@@ -144,13 +144,13 @@ export function ExploreFilters({ idPrefix }: { idPrefix: string }) {
             <input
               id={`${idPrefix}-field-2`}
               type="number"
-              min={3000}
+              min={2000}
               step={500}
               value={filters.maxBudget}
               onChange={(e) =>
                 setFilters((prev) => ({
                   ...prev,
-                  maxBudget: Math.max(3000, Number(e.target.value) || 20000),
+                  maxBudget: Math.max(2000, Number(e.target.value) || 20000),
                 }))
               }
               className="w-full px-2.5 py-1.5 text-xs border border-slate-300 rounded-lg tabular-nums"

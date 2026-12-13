@@ -22,7 +22,7 @@ const DEFAULT_FILTERS: SearchFilters = {
   query: "",
   city: "All",
   locality: "",
-  minBudget: 4000,
+  minBudget: 2000,
   maxBudget: 20000,
   maxDistanceKm: null,
   propertyTypes: [],
