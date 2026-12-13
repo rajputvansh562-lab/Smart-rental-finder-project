@@ -52,6 +52,7 @@ Common findings:
 - Server functions open to signed-out visitors identify an optional caller with `getOptionalViewer()` in `src/lib/rental-db.server.ts`; reads then run under row-level rules. Why: one function serves visitors, owners and admins.
 - `roommates` has no public read rule: the board is loaded by `listRoommates` with the admin client and mapped to card fields. Why: member account ids must not be readable through the Data API.
 - Roles live in `user_roles` (`admin`, `owner`, `student`); admin is granted only by an `admin` row there (added by hand) or by `ADMIN_PASSCODE` (optional secret) for a signed-in member, never by matching an email. Why: sign-up auto-confirms emails, so an address is not proof of identity.
+- Test sign-in (`startTestLogin`) covers shared tenant and owner accounts only, via a one-time server-issued token; never add a test admin. Why: it is open to every visitor.
 - Shared client state stays in `AppProvider` (`src/context/`), split into `use-session`, `use-rental-data` and `use-ui-state`; pages read it with `useApp()` and call `navigate(page, id?)`, which maps to TanStack routes. Why: pages were ported from a single-page state router.
 - Browser-stored choices are read in an effect after mount, never in a `useState` initializer. Why: server and browser markup must match.
 - Ported pages keep the source's formatting and Tailwind classes; do not run Prettier over `src/routes/*.tsx` or `src/components/{rental,owner,property,roommates,recommendations}`. Why: reformatting pushes files over the 600-line lint limit.

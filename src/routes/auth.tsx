@@ -10,6 +10,7 @@ function AuthPage() {
   const {
     loginWithEmail,
     loginWithGoogle,
+    loginAsTestAccount,
     registerUser,
     requestPasswordReset,
     navigate,
@@ -113,6 +114,16 @@ function AuthPage() {
     }
   };
 
+  const handleTestLogin = async (kind: 'tenant' | 'owner') => {
+    setSubmitting(true);
+    try {
+      const ok = await loginAsTestAccount(kind);
+      if (ok) navigate(kind === 'owner' ? 'owner' : 'profile');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="grid grid-cols-1 md:grid-cols-12 gap-8 bg-white border border-slate-200 rounded-2xl overflow-hidden shadow-sm">
@@ -129,7 +140,34 @@ function AuthPage() {
             </p>
           </div>
 
-          <div className="mt-8 pt-6 border-t border-slate-700/80 space-y-3">
+          <div className="mt-8 pt-6 border-t border-slate-700/80 space-y-2.5">
+            <p className="text-xs font-semibold text-sky-200">Try it with a test account</p>
+            <div className="grid grid-cols-2 gap-2">
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handleTestLogin('tenant')}
+                className="py-2.5 px-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 border border-white/20 text-white text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Test Tenant</span>
+              </button>
+              <button
+                type="button"
+                disabled={submitting}
+                onClick={() => handleTestLogin('owner')}
+                className="py-2.5 px-3 bg-white/10 hover:bg-white/20 disabled:opacity-60 border border-white/20 text-white text-xs font-bold rounded-lg inline-flex items-center justify-center gap-1.5 cursor-pointer"
+              >
+                <LogIn className="w-3.5 h-3.5" />
+                <span>Test Owner</span>
+              </button>
+            </div>
+            <p className="text-[11px] text-slate-400 leading-relaxed">
+              Shared accounts for trying the app — anything saved in them is visible to everyone who uses them.
+            </p>
+          </div>
+
+          <div className="mt-6 pt-6 border-t border-slate-700/80 space-y-3">
             <p className="text-xs font-semibold text-sky-200">Moderation team</p>
             <button
               type="button"

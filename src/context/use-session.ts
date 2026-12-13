@@ -8,6 +8,7 @@ import {
   getAdminConfigured,
   getSessionProfile,
   setAccountType,
+  startTestLogin,
   unlockAdmin,
   updateProfile,
 } from "@/lib/account.functions";
@@ -22,6 +23,7 @@ type SessionApi = Pick<
   | "adminConfigured"
   | "loginWithEmail"
   | "loginWithGoogle"
+  | "loginAsTestAccount"
   | "loginAdminWithPasscode"
   | "registerUser"
   | "requestPasswordReset"
@@ -49,6 +51,7 @@ export function useSession(
   const fetchAdminConfigured = useServerFn(getAdminConfigured);
   const chooseAccountType = useServerFn(setAccountType);
   const unlockAdminFn = useServerFn(unlockAdmin);
+  const startTestLoginFn = useServerFn(startTestLogin);
   const saveProfile = useServerFn(updateProfile);
 
   const loadedUserId = useRef<string | null>(null);
@@ -151,6 +154,25 @@ export function useSession(
       return false;
     }
     showToast(`Welcome back, ${profile.name}!`, "success");
+    return true;
+  };
+
+  const loginAsTestAccount: SessionApi["loginAsTestAccount"] = async (kind) => {
+    const started = await startTestLoginFn({ data: { kind } }).catch(() => null);
+    if (!started?.ok) {
+      showToast("Test sign-in is unavailable right now. Please try again.", "error");
+      return false;
+    }
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: started.tokenHash,
+      type: "magiclink",
+    });
+    const profile = error ? null : await hydrate();
+    if (!profile) {
+      showToast("Test sign-in did not complete. Please try again.", "error");
+      return false;
+    }
+    showToast(`Signed in as ${profile.name} (test account).`, "success");
     return true;
   };
 
@@ -300,6 +322,7 @@ export function useSession(
     adminConfigured,
     loginWithEmail,
     loginWithGoogle,
+    loginAsTestAccount,
     loginAdminWithPasscode,
     registerUser,
     requestPasswordReset,

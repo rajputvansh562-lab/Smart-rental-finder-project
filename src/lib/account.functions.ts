@@ -3,6 +3,7 @@ import { z } from "zod";
 
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { adminDb, loadUserProfile, resolveRole } from "@/lib/rental-db.server";
+import { createTestLoginToken } from "@/lib/test-login.server";
 import type { UserProfile } from "@/types/rental";
 
 type Failure = { ok: false; error: string };
@@ -42,6 +43,17 @@ export const getSessionProfile = createServerFn({ method: "POST" })
     user: await loadUserProfile(context.userId),
     adminConfigured: adminPasscode().length > 0,
   }));
+
+/**
+ * One-click sign-in to a shared test tenant or owner account. Open to visitors on purpose;
+ * it never grants admin.
+ */
+export const startTestLogin = createServerFn({ method: "POST" })
+  .inputValidator((data) => z.object({ kind: z.enum(["tenant", "owner"]) }).parse(data))
+  .handler(async ({ data }): Promise<{ ok: true; tokenHash: string } | Failure> => {
+    const tokenHash = await createTestLoginToken(data.kind);
+    return tokenHash ? { ok: true, tokenHash } : fail("Test sign-in is unavailable right now.");
+  });
 
 const profilePatch = z.object({
   name: z.string().optional(),

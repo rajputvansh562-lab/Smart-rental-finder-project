@@ -117,6 +117,8 @@ export interface AppContextValue {
   adminConfigured: boolean;
   loginWithEmail: (email: string, password: string) => Promise<boolean>;
   loginWithGoogle: (requestedRole?: "student" | "owner") => Promise<UserProfile | null>;
+  /** Signs in to the shared test tenant or owner account. */
+  loginAsTestAccount: (kind: "tenant" | "owner") => Promise<boolean>;
   loginAdminWithPasscode: (passcode: string) => Promise<boolean>;
   registerUser: (
     profile: Omit<UserProfile, "id"> & { password: string; role: UserRole },
