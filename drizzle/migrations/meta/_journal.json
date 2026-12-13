@@ -1,0 +1,13 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1797149551835,
+      "tag": "0000_smart_rental_finder_initial_schema",
+      "breakpoints": true
+    }
+  ]
+}
